@@ -43,6 +43,12 @@
 </header>
 <div class="wrap">
   <aside>
+    <span class="passo">Modelo da página</span>
+    <select id="modelo">
+      <option value="quadrado">Foto quadrada + calendário ao lado</option>
+      <option value="panoramica">Foto panorâmica + calendário embaixo</option>
+    </select>
+
     <span class="passo">1 · Sua foto</span>
     <label class="file" id="lblFile">📷 Escolher foto<input type="file" id="arq" accept="image/*" hidden></label>
 
@@ -108,6 +114,7 @@ function pagina(){
   g.fillStyle = COR.papel; g.fillRect(0,0,2100,1480);
   if (MODO_ARTE && foto){ cobrir(g, foto, 0, 0, 2100, 1480); return c; }
   const mes = +$('mes').value;
+  if ($('modelo').value === 'quadrado') return paginaQuadrada(c, g, mes);
   // foto
   g.save(); g.beginPath(); g.roundRect(110,170,1880,720,12); g.clip();
   if (foto) cobrir(g, foto, 110, 170, 1880, 720);
@@ -145,6 +152,48 @@ function pagina(){
     g.fillText(d, x0+col*cw+cw/2, y0+rh*(l+1));
     g.globalAlpha = 1;
   }
+  return c;
+}
+/* Modelo quadrado: foto 93 × 93 mm à esquerda e o mês num quadrado de 93 mm à direita (sem fundo) */
+function paginaQuadrada(c, g, mes){
+  const S = 930, Y = 310, XF = 80, XC = 1090;
+  g.save(); g.beginPath(); g.roundRect(XF, Y, S, S, 12); g.clip();
+  if (foto) cobrir(g, foto, XF, Y, S, S);
+  else {
+    const gr = g.createLinearGradient(XF, Y, XF+S, Y+S); gr.addColorStop(0,'#efcdbb'); gr.addColorStop(1,'#bccab2');
+    g.fillStyle = gr; g.fillRect(XF, Y, S, S);
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.font = 'italic 500 84px "Cormorant Garamond", Georgia'; g.textAlign = 'center';
+    g.fillText('sua foto aqui', XF + S/2, Y + S/2 + 25);
+  }
+  g.restore();
+  const cx = XC + S/2;
+  g.textAlign = 'center'; g.fillStyle = COR.cafe; g.font = '600 135px "Cormorant Garamond", Georgia';
+  g.fillText(NOMES[mes], cx, Y + 175);
+  g.fillStyle = COR.cobre; g.font = '400 40px Jost, sans-serif';
+  if ('letterSpacing' in g) g.letterSpacing = '14px';
+  g.fillText(String(ANO), cx + 7, Y + 245);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  const x0 = XC + 70, y0 = Y + 345, cw = (S - 140) / 7, rh = 70, fs = 40, fers = FER[mes].map(f=>f[0]);
+  SEM.forEach((d,i)=>{ g.font = `500 ${fs*.92}px Jost, sans-serif`; g.fillStyle = COR.cobre; g.fillText(d, x0+i*cw+cw/2, y0); });
+  const ini = new Date(ANO, mes, 1).getDay(), n = new Date(ANO, mes+1, 0).getDate();
+  for (let d=1; d<=n; d++){
+    const p = ini+d-1, col = p%7, l = Math.floor(p/7), fer = fers.includes(d);
+    g.font = `${fer?600:400} ${fs}px Jost, sans-serif`;
+    g.fillStyle = fer ? COR.terracota : col===0 ? COR.cobre : COR.cafe;
+    g.fillText(d, x0+col*cw+cw/2, y0+rh*(l+1));
+  }
+  // feriados centralizados embaixo do quadro
+  const itens = FER[mes].filter(f=>!f[3]).map(f=>[String(f[2]||f[0]), ' · ' + f[1]]);
+  g.font = '400 30px Jost, sans-serif';
+  const larg = it => { g.font = '600 30px Jost, sans-serif'; const a = g.measureText(it[0]).width; g.font = '400 30px Jost, sans-serif'; return a + g.measureText(it[1]).width; };
+  const sep = 40, total = itens.reduce((s,it)=>s+larg(it),0) + sep*Math.max(0,itens.length-1);
+  let x = cx - total/2; g.textAlign = 'left';
+  itens.forEach(it=>{
+    g.font = '600 30px Jost, sans-serif'; g.fillStyle = COR.terracota; g.fillText(it[0], x, Y+S-50);
+    const a = g.measureText(it[0]).width;
+    g.font = '400 30px Jost, sans-serif'; g.fillStyle = COR.cafe; g.fillText(it[1], x+a, Y+S-50);
+    x += larg(it) + sep;
+  });
   return c;
 }
 function cobrir(g, img, x, y, w, h){
@@ -288,7 +337,7 @@ const area = $('area');
 ['dragover','dragenter'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); area.classList.add('drop'); }));
 ['dragleave','drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); area.classList.remove('drop'); }));
 document.addEventListener('drop', e => carrega(e.dataTransfer.files[0]));
-['mes','fundo','wire'].forEach(id => $(id).onchange = desenha);
+['modelo','mes','fundo','wire'].forEach(id => $(id).onchange = desenha);
 ['px','py','zoom'].forEach(id => $(id).oninput = desenha);
 $('baixar').onclick = () => cv.toBlob(b => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(b);
