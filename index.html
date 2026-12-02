@@ -71,7 +71,7 @@
     <div class="mini"><span>🔍 zoom</span></div>
     <input type="range" id="zoom" min="100" max="250" value="100">
 
-    <span class="passo">3 · Mês</span>
+    <span class="passo">3 · Capa ou mês</span>
     <select id="mes"></select>
 
     <span class="passo">4 · Cor do wire-o</span>
@@ -112,6 +112,7 @@ const FER = [[[1,"Confraternização"]],[[8,"Carnaval","8 e 9"],[9,"Carnaval",""
 const SEM = ['D','S','T','Q','Q','S','S'];
 let foto = null;
 
+{ const o = document.createElement('option'); o.value = -1; o.textContent = 'Capa'; $('mes').appendChild(o); }
 NOMES.forEach((n,i)=>{ const o = document.createElement('option'); o.value = i; o.textContent = n; $('mes').appendChild(o); });
 if (MODO_ARTE) { $('lblFile').firstChild.textContent = '🖼️ Escolher arte (página inteira)'; }
 
@@ -125,6 +126,7 @@ function pagina(){
   g.fillStyle = COR.papel; g.fillRect(0,0,2100,1480);
   if (MODO_ARTE && foto){ cobrir(g, foto, 0, 0, 2100, 1480); return c; }
   const mes = +$('mes').value;
+  if (mes < 0) return paginaCapa(c, g);
   if ($('modelo').value === 'quadrado') return paginaQuadrada(c, g, mes);
   // foto
   g.save(); g.beginPath(); g.roundRect(110,170,1880,720,12); g.clip();
@@ -163,6 +165,33 @@ function pagina(){
     g.fillText(d, x0+col*cw+cw/2, y0+rh*(l+1));
     g.globalAlpha = 1;
   }
+  return c;
+}
+/* Capa: fundo nude claro, "2027" à esquerda e a foto da capa à direita (sem nome) */
+function paginaCapa(c, g){
+  const gr = g.createRadialGradient(800, 640, 80, 1050, 740, 1500);
+  gr.addColorStop(0, '#FBEFE6'); gr.addColorStop(1, '#F0D6C8');
+  g.fillStyle = gr; g.fillRect(0, 0, 2100, 1480);
+  g.save(); g.strokeStyle = 'rgba(184,115,51,.45)'; g.lineWidth = 4; g.setLineDash([26, 18]);
+  g.beginPath(); g.roundRect(80, 200, 1940, 1200, 12); g.stroke(); g.restore();
+  const S = 960, X = 990, Y = 320;
+  g.save(); g.beginPath(); g.roundRect(X, Y, S, S, 12); g.clip();
+  if (foto) cobrir(g, foto, X, Y, S, S);
+  else {
+    const f = g.createLinearGradient(X, Y, X+S, Y+S); f.addColorStop(0,'#efcdbb'); f.addColorStop(1,'#bccab2');
+    g.fillStyle = f; g.fillRect(X, Y, S, S);
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.font = 'italic 500 84px "Cormorant Garamond", Georgia'; g.textAlign = 'center';
+    g.fillText('foto da capa', X + S/2, Y + S/2 + 25);
+  }
+  g.restore();
+  g.strokeStyle = '#fff'; g.lineWidth = 14; g.beginPath(); g.roundRect(X, Y, S, S, 12); g.stroke();
+  const cx = 535;
+  g.textAlign = 'center'; g.fillStyle = COR.terracota; g.font = 'italic 600 330px "Cormorant Garamond", Georgia';
+  g.fillText('2027', cx, 830);
+  g.fillStyle = COR.cafe; g.font = '400 46px Jost, sans-serif';
+  if ('letterSpacing' in g) g.letterSpacing = '13px';
+  g.fillText('NOSSO ANO EM FOTOS', cx + 6, 1010);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
   return c;
 }
 /* Modelo quadrado: foto 93 × 93 mm à esquerda e o mês num quadrado de 93 mm à direita (sem fundo) */
@@ -356,7 +385,8 @@ document.querySelectorAll('.mod').forEach(b => b.onclick = () => {
 ['px','py','zoom'].forEach(id => $(id).oninput = desenha);
 $('baixar').onclick = () => cv.toBlob(b => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(b);
-  a.download = 'meu-calendario-2027-' + NOMES[+$('mes').value].toLowerCase() + '.png'; a.click();
+  const m = +$('mes').value;
+  a.download = 'meu-calendario-2027-' + (m < 0 ? 'capa' : NOMES[m].toLowerCase()) + '.png'; a.click();
 }, 'image/png');
 desenha();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(desenha);
