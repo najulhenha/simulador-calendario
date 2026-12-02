@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simule seu calendário 2027 · Alinhavo Ateliê</title>
+<meta name="description" content="Coloque sua foto e veja como fica o seu calendário de mesa 2027 do Alinhavo Ateliê.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f6f1ea; --card:#fffdf9; --tx:#4A3228; --mut:#8a7468; --ac:#B8553F; --ln:#eaded3; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.45 Jost, system-ui, sans-serif; }
+  header { text-align:center; padding:28px 16px 6px; }
+  header h1 { font:600 34px/1.1 "Cormorant Garamond", Georgia, serif; margin:0; }
+  header h1 em { color:var(--ac); }
+  header p { color:var(--mut); margin:6px 0 0; }
+  .wrap { display:grid; grid-template-columns: 300px minmax(0,1fr); gap:22px; padding:20px; max-width:1180px; margin:0 auto; }
+  aside { background:var(--card); border:1px solid var(--ln); border-radius:16px; padding:18px; align-self:start; position:sticky; top:20px; }
+  .passo { font-size:12px; font-weight:600; color:var(--mut); text-transform:uppercase; letter-spacing:.05em; margin:16px 0 6px; display:block; }
+  .passo:first-child { margin-top:0; }
+  select, .btn, .file { width:100%; font:inherit; padding:10px 12px; border-radius:10px; border:1px solid var(--ln); background:#fff; color:var(--tx); }
+  .file { display:block; text-align:center; cursor:pointer; background:#fbf3ec; border:1.5px dashed #d9b9a8; font-weight:500; }
+  input[type=range] { width:100%; accent-color:var(--ac); }
+  .mini { font-size:13px; color:var(--mut); display:flex; justify-content:space-between; }
+  .btn { display:block; text-align:center; text-decoration:none; cursor:pointer; font-weight:600; margin-top:10px; }
+  .btn.main { background:var(--ac); color:#fff; border:0; margin-top:18px; }
+  .btn.zap { background:#2f8f5b; color:#fff; border:0; }
+  .dica { font-size:12.5px; color:var(--mut); margin:14px 0 0; }
+  main { display:flex; justify-content:center; align-items:flex-start; }
+  canvas { width:100%; max-width:640px; height:auto; border-radius:14px; box-shadow:0 8px 34px rgba(74,50,40,.16); background:#e9d6bd; }
+  main.drop canvas { outline:3px dashed var(--ac); outline-offset:6px; }
+  footer { text-align:center; color:var(--mut); font-size:13px; padding:10px 16px 30px; }
+  footer a { color:var(--ac); }
+  @media (max-width:760px){ .wrap{ grid-template-columns:1fr; padding:16px; } aside{ position:static; order:2; } main{ order:1; } header h1{ font-size:28px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Simule seu calendário <em>2027</em></h1>
+  <p>Calendário de mesa A5 · coloque sua foto e veja como fica</p>
+</header>
+<div class="wrap">
+  <aside>
+    <span class="passo">1 · Sua foto</span>
+    <label class="file" id="lblFile">📷 Escolher foto<input type="file" id="arq" accept="image/*" hidden></label>
+
+    <span class="passo">2 · Ajustar o enquadramento</span>
+    <div class="mini"><span>↔ lado a lado</span></div>
+    <input type="range" id="px" min="0" max="100" value="50">
+    <div class="mini"><span>↕ para cima / para baixo</span></div>
+    <input type="range" id="py" min="0" max="100" value="50">
+    <div class="mini"><span>🔍 zoom</span></div>
+    <input type="range" id="zoom" min="100" max="250" value="100">
+
+    <span class="passo">3 · Mês</span>
+    <select id="mes"></select>
+
+    <span class="passo">4 · Cor do wire-o</span>
+    <select id="wire">
+      <option value="dourado">Dourado</option>
+      <option value="branco">Branco</option>
+    </select>
+
+    <span class="passo">Fundo da foto</span>
+    <select id="fundo">
+      <option value="madeira">Mesa de madeira clara</option>
+      <option value="linho">Linho bege</option>
+      <option value="branco">Branco liso</option>
+      <option value="rosa">Rosa antigo</option>
+      <option value="verde">Verde sálvia</option>
+    </select>
+
+    <button class="btn main" id="baixar">⬇ Baixar imagem</button>
+    <a class="btn zap" href="https://wa.me/5514997520135?text=Ol%C3%A1!%20Simulei%20meu%20calend%C3%A1rio%20de%20mesa%202027%20e%20quero%20fazer%20o%20meu%20%F0%9F%98%8A" target="_blank" rel="noopener">💬 Quero o meu! (WhatsApp)</a>
+    <a class="btn" href="https://alinhavo-saas.vercel.app/produto/calendario-de-mesa-2027" target="_blank" rel="noopener">🛍️ Ver na loja</a>
+    <p class="dica">Sua foto fica só no seu aparelho: nada é enviado para a internet. Cada mês do calendário leva uma foto diferente. 💛</p>
+  </aside>
+  <main id="area"><canvas id="cv" width="1080" height="1350"></canvas></main>
+</div>
+<footer>Alinhavo Ateliê · papelaria personalizada · <a href="https://alinhavo-saas.vercel.app" target="_blank" rel="noopener">loja</a></footer>
+
+<script>
+// Simulador do calendário de mesa A5 deitado (Alinhavo, 01/12/2026).
+// A página segue o layout do produto: foto 188 × 72 mm em cima, mês e feriados à esquerda, grade à direita.
+// ?arte=1 → a imagem escolhida ocupa a página inteira (para a Ana usar a arte pronta do Corel).
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const MODO_ARTE = new URLSearchParams(location.search).has('arte');
+const ANO = 2027;
+const COR = { terracota:'#B8553F', cobre:'#B87333', cafe:'#4A3228', papel:'#FFFDFB' };
+const NOMES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const FER = [[[1,"Confraternização"]],[[8,"Carnaval","8 e 9"],[9,"Carnaval","",true]],[[26,"Sexta-feira Santa"]],[[21,"Tiradentes"]],[[1,"Dia do Trabalho"],[27,"Corpus Christi"]],[],[],[],[[7,"Independência"]],[[12,"N. Sra. Aparecida"]],[[2,"Finados"],[15,"Proclamação"],[20,"Consciência Negra"]],[[25,"Natal"]]];
+const SEM = ['D','S','T','Q','Q','S','S'];
+let foto = null;
+
+NOMES.forEach((n,i)=>{ const o = document.createElement('option'); o.value = i; o.textContent = n; $('mes').appendChild(o); });
+if (MODO_ARTE) { $('lblFile').firstChild.textContent = '🖼️ Escolher arte (página inteira)'; }
+
+const WIRE = { dourado:['#f6e2a6','#a7802e','#d3b062'], branco:['#ffffff','#bdb7b0','#eeeae5'] };
+const FUNDO = { madeira:['#e9d6bd','#d9bf9f'], linho:['#efe7dc','#e2d6c6'], branco:['#fbfaf8','#ece9e4'], rosa:['#ecd3cc','#dcb9af'], verde:['#dfe3d4','#c9d0bb'] };
+function rnd(seed){ let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+/* ---------- página do mês (10 px por mm: 2100 × 1480) ---------- */
+function pagina(){
+  const c = document.createElement('canvas'); c.width = 2100; c.height = 1480; const g = c.getContext('2d');
+  g.fillStyle = COR.papel; g.fillRect(0,0,2100,1480);
+  if (MODO_ARTE && foto){ cobrir(g, foto, 0, 0, 2100, 1480); return c; }
+  const mes = +$('mes').value;
+  // foto
+  g.save(); g.beginPath(); g.roundRect(110,170,1880,720,12); g.clip();
+  if (foto) cobrir(g, foto, 110, 170, 1880, 720);
+  else {
+    const gr = g.createLinearGradient(110,170,1990,890); gr.addColorStop(0,'#efcdbb'); gr.addColorStop(1,'#bccab2');
+    g.fillStyle = gr; g.fillRect(110,170,1880,720);
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.font = 'italic 500 84px "Cormorant Garamond", Georgia'; g.textAlign = 'center';
+    g.fillText('sua foto aqui', 1050, 555);
+  }
+  g.restore();
+  // mês, ano e feriados
+  g.textAlign = 'left'; g.fillStyle = COR.cafe; g.font = '600 160px "Cormorant Garamond", Georgia';
+  g.fillText(NOMES[mes], 120, 1080);
+  g.fillStyle = COR.cobre; g.font = '400 44px Jost, sans-serif';
+  if ('letterSpacing' in g) g.letterSpacing = '14px';
+  g.fillText(String(ANO), 126, 1165);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  FER[mes].filter(f=>!f[3]).forEach((f,i)=>{
+    const y = 1240 + i*44, num = String(f[2]||f[0]);
+    g.font = '600 34px Jost, sans-serif'; g.fillStyle = COR.terracota; g.fillText(num, 126, y);
+    const w = g.measureText(num).width;
+    g.font = '400 34px Jost, sans-serif'; g.fillStyle = COR.cafe; g.fillText(' · ' + f[1], 126 + w, y);
+  });
+  // grade
+  const x0 = 1080, y0 = 965, cw = 130, rh = 63, fs = 42;
+  const fers = FER[mes].map(f=>f[0]);
+  g.textAlign = 'center';
+  SEM.forEach((d,i)=>{ g.font = `500 ${fs*.92}px Jost, sans-serif`; g.fillStyle = COR.cobre; g.fillText(d, x0+i*cw+cw/2, y0); });
+  const ini = new Date(ANO, mes, 1).getDay(), n = new Date(ANO, mes+1, 0).getDate();
+  for (let d=1; d<=n; d++){
+    const p = ini+d-1, col = p%7, l = Math.floor(p/7), fer = fers.includes(d);
+    g.font = `${fer?600:400} ${fs}px Jost, sans-serif`;
+    g.fillStyle = fer ? COR.terracota : COR.cafe;
+    g.globalAlpha = (col===0 && !fer) ? .55 : 1;
+    g.fillText(d, x0+col*cw+cw/2, y0+rh*(l+1));
+    g.globalAlpha = 1;
+  }
+  return c;
+}
+function cobrir(g, img, x, y, w, h){
+  const z = +$('zoom').value/100;
+  const r = Math.max(w/img.width, h/img.height)*z, iw = img.width*r, ih = img.height*r;
+  const dx = x + (w-iw)*(+$('px').value/100), dy = y + (h-ih)*(+$('py').value/100);
+  g.imageSmoothingQuality = 'high'; g.drawImage(img, dx, dy, iw, ih);
+}
+
+/* ---------- fundo da cena ---------- */
+function fundo(W,H){
+  const [a,b] = FUNDO[$('fundo').value];
+  const gr = ctx.createRadialGradient(W*.35,H*.25,50, W*.5,H*.5,Math.max(W,H)*.8);
+  gr.addColorStop(0,a); gr.addColorStop(1,b);
+  ctx.fillStyle = gr; ctx.fillRect(0,0,W,H);
+  const r = rnd(7);
+  if ($('fundo').value === 'madeira'){
+    ctx.save(); ctx.globalAlpha = .10;
+    for (let i=0;i<70;i++){
+      const y = r()*H; ctx.strokeStyle = r()>.5 ? '#a77d55' : '#fff3e0'; ctx.lineWidth = 1 + r()*3;
+      ctx.beginPath(); ctx.moveTo(0,y);
+      for (let x=0;x<=W;x+=60) ctx.lineTo(x, y + Math.sin(x/(180+r()*80) + i)*6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else {
+    ctx.save(); ctx.globalAlpha = $('fundo').value==='linho' ? .07 : .035;
+    for (let i=0;i<9000;i++){ ctx.fillStyle = r()>.5?'#000':'#fff'; ctx.fillRect(r()*W, r()*H, 1.5, 1.5); }
+    ctx.restore();
+  }
+  const v = ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35, W/2,H/2,Math.max(W,H)*.75);
+  v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(60,35,20,.16)');
+  ctx.fillStyle = v; ctx.fillRect(0,0,W,H);
+}
+
+/* ---------- lápis e raminho ---------- */
+function enfeites(cx,yb,larg){
+  const s = larg/210;
+  ctx.save(); ctx.translate(cx + larg*.12, yb + 40*s); ctx.rotate(-0.18);
+  ctx.shadowColor='rgba(60,35,20,.28)'; ctx.shadowBlur=10*s; ctx.shadowOffsetY=4*s;
+  ctx.fillStyle='#e8b04b'; ctx.fillRect(0,-2.8*s,95*s,5.6*s);
+  ctx.shadowColor='transparent';
+  ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(0,-2.8*s,95*s,1.6*s);
+  ctx.fillStyle='#c9c3bb'; ctx.fillRect(95*s,-2.8*s,6*s,5.6*s);
+  ctx.fillStyle='#e19a8d'; ctx.beginPath(); ctx.roundRect(101*s,-2.8*s,7*s,5.6*s,[0,2*s,2*s,0]); ctx.fill();
+  ctx.fillStyle='#f0d5b0'; ctx.beginPath(); ctx.moveTo(0,-2.8*s); ctx.lineTo(-11*s,0); ctx.lineTo(0,2.8*s); ctx.fill();
+  ctx.fillStyle='#3d3431'; ctx.beginPath(); ctx.moveTo(-7.5*s,-.9*s); ctx.lineTo(-11*s,0); ctx.lineTo(-7.5*s,.9*s); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.translate(cx - larg*.5, yb + 30*s); ctx.rotate(0.35);
+  ctx.shadowColor='rgba(60,35,20,.22)'; ctx.shadowBlur=8*s; ctx.shadowOffsetY=3*s;
+  ctx.strokeStyle='#7f8f6a'; ctx.lineWidth=1.2*s; ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(25*s,-6*s,52*s,-2*s); ctx.stroke();
+  for (let i=0;i<6;i++){
+    const t = 8*s + i*8*s, lado = i%2 ? 1 : -1;
+    ctx.fillStyle = i%2 ? '#9aaa84' : '#8a9b74';
+    ctx.beginPath(); ctx.ellipse(t, -3*s + lado*4.5*s, 6.5*s, 2.6*s, lado*0.6, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- cena ---------- */
+function desenha(){
+  const W = 1080, H = 1350;
+  fundo(W,H);
+  const larg = W*.84, s = larg/210, alt = 148*s*.93, kTopo = .945;
+  const cx = W/2, yb = H/2 + alt*.52, yt = yb - alt, lt = larg*kTopo;
+
+  ctx.save(); ctx.filter = `blur(${22*s}px)`; ctx.fillStyle='rgba(70,40,20,.30)';
+  ctx.beginPath(); ctx.moveTo(cx-larg/2, yb); ctx.lineTo(cx+larg/2, yb); ctx.lineTo(cx+larg/2+40*s, yb-34*s); ctx.lineTo(cx-larg/2+30*s, yb-40*s); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.filter = `blur(${5*s}px)`; ctx.fillStyle='rgba(50,30,15,.45)';
+  ctx.fillRect(cx-larg/2+2*s, yb-1*s, larg-4*s, 4*s); ctx.restore();
+
+  const base = '#2f2b2a';
+  ctx.fillStyle = base;
+  ctx.beginPath(); ctx.roundRect(cx-lt/2-1*s, yt-5.5*s, lt+2*s, 8*s, 1.5*s); ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(cx-lt/2-1*s, yt-1*s, lt+2*s, 3*s);
+  ctx.fillStyle = base; ctx.fillRect(cx-larg/2+1*s, yb, larg-2*s, 2.2*s);
+  for (let i=3;i>=1;i--){
+    ctx.fillStyle = i%2 ? '#f1ece4' : '#e4ddd2';
+    ctx.fillRect(cx-larg/2 + i*.35*s, yb - .5*s + i*.45*s, larg - i*.7*s, .6*s);
+  }
+
+  const pg = pagina(), linhas = Math.ceil(alt);
+  ctx.save(); ctx.imageSmoothingQuality = 'high';
+  for (let i=0;i<linhas;i++){
+    const t = i/linhas, w = lt + (larg-lt)*t;
+    ctx.drawImage(pg, 0, t*pg.height, pg.width, pg.height/linhas + 1, cx-w/2, yt+i, w, 1.6);
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(cx-lt/2, yt); ctx.lineTo(cx+lt/2, yt); ctx.lineTo(cx+larg/2, yb); ctx.lineTo(cx-larg/2, yb); ctx.closePath(); ctx.clip();
+  let g = ctx.createLinearGradient(0,yt,0,yb);
+  g.addColorStop(0,'rgba(40,25,15,.10)'); g.addColorStop(.25,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(255,255,255,.04)');
+  ctx.fillStyle = g; ctx.fillRect(0,yt,W,alt);
+  g = ctx.createLinearGradient(cx-larg/2, yt, cx+larg/2, yb);
+  g.addColorStop(0,'rgba(255,255,255,.10)'); g.addColorStop(.45,'rgba(255,255,255,0)'); g.addColorStop(1,'rgba(40,25,15,.07)');
+  ctx.fillStyle = g; ctx.fillRect(0,yt,W,alt);
+  ctx.restore();
+  ctx.strokeStyle='rgba(60,40,30,.18)'; ctx.lineWidth=Math.max(1,.25*s);
+  ctx.beginPath(); ctx.moveTo(cx-lt/2, yt); ctx.lineTo(cx+lt/2, yt); ctx.lineTo(cx+larg/2, yb); ctx.lineTo(cx-larg/2, yb); ctx.closePath(); ctx.stroke();
+
+  // wire-o 2:1 (passo 8,47 mm)
+  const [cl, ce, cm] = WIRE[$('wire').value];
+  const passo = 8.47*s*kTopo, n = Math.floor((lt - 12*s)/passo), x0 = cx - (n-1)*passo/2;
+  for (let i=0;i<n;i++){
+    const x = x0 + i*passo, yf = yt + 4.2*s;
+    ctx.fillStyle='rgba(25,18,14,.75)';
+    ctx.beginPath(); ctx.roundRect(x-1.9*s, yf-1.1*s, 3.8*s, 2.2*s, 1*s); ctx.fill();
+    for (const dx of [-0.9*s, 0.9*s]){
+      const gw = ctx.createLinearGradient(x+dx-1.2*s,0,x+dx+1.2*s,0);
+      gw.addColorStop(0,ce); gw.addColorStop(.45,cl); gw.addColorStop(1,cm);
+      ctx.strokeStyle = gw; ctx.lineWidth = .75*s; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(x+dx, yf);
+      ctx.bezierCurveTo(x+dx-.2*s, yt-3*s, x+dx+1.4*s, yt-7.5*s, x+dx+1.6*s, yt-4.5*s);
+      ctx.stroke();
+    }
+  }
+
+  enfeites(cx,yb,larg);
+
+  // título e assinatura
+  ctx.textAlign='center'; ctx.fillStyle=COR.cafe;
+  ctx.font = 'italic 500 58px "Cormorant Garamond", Georgia';
+  ctx.fillText('Meu calendário 2027', W/2, 170);
+  ctx.fillStyle='rgba(74,50,40,.6)'; ctx.textAlign='right';
+  ctx.font = 'italic 500 26px "Cormorant Garamond", Georgia';
+  ctx.fillText('Alinhavo Ateliê', W - 44, H - 44);
+}
+
+/* ---------- foto ---------- */
+function carrega(f){
+  if (!f || !f.type.startsWith('image/')) return;
+  const img = new Image();
+  img.onload = () => { foto = img; ['px','py'].forEach(id=>$(id).value=50); $('zoom').value=100; desenha(); };
+  img.src = URL.createObjectURL(f);
+  $('lblFile').firstChild.textContent = '📷 ' + f.name;
+}
+$('arq').onchange = e => carrega(e.target.files[0]);
+const area = $('area');
+['dragover','dragenter'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); area.classList.add('drop'); }));
+['dragleave','drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); area.classList.remove('drop'); }));
+document.addEventListener('drop', e => carrega(e.dataTransfer.files[0]));
+['mes','fundo','wire'].forEach(id => $(id).onchange = desenha);
+['px','py','zoom'].forEach(id => $(id).oninput = desenha);
+$('baixar').onclick = () => cv.toBlob(b => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+  a.download = 'meu-calendario-2027-' + NOMES[+$('mes').value].toLowerCase() + '.png'; a.click();
+}, 'image/png');
+desenha();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(desenha);
+</script>
+</body>
+</html>
